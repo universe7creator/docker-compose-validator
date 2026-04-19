@@ -1,0 +1,9 @@
+{
+  "name": "docker-compose-validator",
+  "version": "1.0.0",
+  "description": "Validate Docker Compose files for syntax errors, port conflicts, and configuration issues",
+  "scripts": {
+    "deploy": "vercel --prod"
+  },
+  "dependencies": {}
+}

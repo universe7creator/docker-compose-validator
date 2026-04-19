@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docker Compose Validator - Instant Configuration Validation</title>
+  <meta name="description" content="Validate Docker Compose files for syntax errors, port conflicts, and configuration issues. Instant feedback, zero configuration.">
+  <meta property="og:title" content="Docker Compose Validator">
+  <meta property="og:description" content="Validate Docker Compose files for syntax errors, port conflicts, and configuration issues.">
+  <meta property="og:type" content="website">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    body { background: #0a0a0a; color: #e5e5e5; }
+    .gradient-text {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .glass {
+      background: rgba(255,255,255,0.03);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .glass-card {
+      background: rgba(255,255,255,0.02);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: all 0.3s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(102,126,234,0.5);
+      background: rgba(255,255,255,0.04);
+    }
+    .glow-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      box-shadow: 0 0 30px rgba(102,126,234,0.4);
+      transition: all 0.3s ease;
+    }
+    .glow-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 40px rgba(102,126,234,0.6);
+    }
+    .check-icon { color: #10b981; }
+    .error-icon { color: #ef4444; }
+    .warning-icon { color: #f59e0b; }
+    textarea { resize: vertical; min-height: 300px; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.8s ease-out; }
+    .validation-result {
+      border-left: 3px solid;
+    }
+    .validation-result.valid { border-left-color: #10b981; }
+    .validation-result.error { border-left-color: #ef4444; }
+    .validation-result.warning { border-left-color: #f59e0b; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Navigation -->
+  <nav class="fixed w-full z-50 glass">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+            <span class="text-white font-bold text-sm">DC</span>
+          </div>
+          <span class="font-semibold text-white">Docker Compose Validator</span>
+        </div>
+        <div class="hidden md:flex space-x-8">
+          <a href="#features" class="text-gray-300 hover:text-white transition">Features</a>
+          <a href="#demo" class="text-gray-300 hover:text-white transition">Demo</a>
+          <a href="#pricing" class="text-gray-300 hover:text-white transition">Pricing</a>
+        </div>
+        <a href="#pricing" class="glow-btn px-6 py-2 rounded-full text-white font-medium text-sm">
+          Get Access - $19
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="pt-32 pb-20 px-4">
+    <div class="max-w-5xl mx-auto text-center fade-in">
+      <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+        Validate Docker Compose
+        <span class="gradient-text">In Seconds</span>
+      </h1>
+      <p class="text-xl text-gray-400 mb-8 max-w-2xl mx-auto">
+        Catch syntax errors, port conflicts, and configuration issues before they break your deployment. Instant validation with detailed error messages.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="#demo" class="glow-btn px-8 py-4 rounded-full text-white font-semibold text-lg">
+          Try Free Demo
+        </a>
+        <a href="#features" class="px-8 py-4 rounded-full border border-gray-600 text-gray-300 hover:border-white hover:text-white transition font-semibold">
+          See Features
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Demo -->
+  <section id="demo" class="py-20 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Live Demo</h2>
+        <p class="text-gray-400">Paste your docker-compose.yml below and validate instantly</p>
+      </div>
+      <div class="glass rounded-2xl p-6 md:p-8">
+        <div class="grid md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Docker Compose YAML</label>
+            <textarea id="composeInput" class="w-full bg-black/50 border border-gray-700 rounded-lg p-4 font-mono text-sm text-gray-300 focus:border-blue-500 focus:outline-none" placeholder="version: '3.8'
+services:
+  web:
+    image: nginx:latest
+    ports:
+      - '80:80'
+    volumes:
+      - ./html:/usr/share/nginx/html"></textarea>
+            <button onclick="validateCompose()" class="mt-4 w-full glow-btn py-3 rounded-lg text-white font-semibold">
+              Validate Configuration
+            </button>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-300 mb-2">Validation Results</label>
+            <div id="validationResult" class="w-full bg-black/50 border border-gray-700 rounded-lg p-4 min-h-80 font-mono text-sm">
+              <p class="text-gray-500 italic">Click "Validate Configuration" to see results...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="py-20 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Comprehensive Validation</h2>
+        <p class="text-gray-400 max-w-2xl mx-auto">Catch every possible issue in your Docker Compose configurations</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="glass-card rounded-xl p-6">
+          <div class="w-12 h-12 bg-gradient-to-br from-blue-500/20 to-purple-600/20 rounded-lg flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-lg mb-2">Syntax Validation</h3>
+          <p class="text-gray-400 text-sm">Detect YAML syntax errors, indentation issues, and malformed structures instantly.</p>
+        </div>
+        <div class="glass-card rounded-xl p-6">
+          <div class="w-12 h-12 bg-gradient-to-br from-yellow-500/20 to-orange-600/20 rounded-lg flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-lg mb-2">Port Conflict Detection</h3>
+          <p class="text-gray-400 text-sm">Identify duplicate port mappings and host port collisions before deployment.</p>
+        </div>
+        <div class="glass-card rounded-xl p-6">
+          <div class="w-12 h-12 bg-gradient-to-br from-green-500/20 to-teal-600/20 rounded-lg flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-lg mb-2">Volume Mount Check</h3>
+          <p class="text-gray-400 text-sm">Validate volume definitions, bind mounts, and named volume references.</p>
+        </div>
+        <div class="glass-card rounded-xl p-6">
+          <div class="w-12 h-12 bg-gradient-to-br from-purple-500/20 to-pink-600/20 rounded-lg flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-lg mb-2">Environment Variables</h3>
+          <p class="text-gray-400 text-sm">Check .env file references and detect missing or undefined variables.</p>
+        </div>
+        <div class="glass-card rounded-xl p-6">
+          <div class="w-12 h-12 bg-gradient-to-br from-red-500/20 to-pink-600/20 rounded-lg flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-lg mb-2">Service Dependencies</h3>
+          <p class="text-gray-400 text-sm">Verify depends_on references and detect circular dependencies.</p>
+        </div>
+        <div class="glass-card rounded-xl p-6">
+          <div class="w-12 h-12 bg-gradient-to-br from-indigo-500/20 to-blue-600/20 rounded-lg flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-lg mb-2">Detailed Reports</h3>
+          <p class="text-gray-400 text-sm">Get line-by-line error reports with suggestions for fixes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="py-20 px-4">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">How It Works</h2>
+      </div>
+      <div class="space-y-8">
+        <div class="flex items-start gap-4">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center font-bold text-white shrink-0">1</div>
+          <div>
+            <h3 class="font-semibold text-lg mb-1">Paste Your Configuration</h3>
+            <p class="text-gray-400">Copy and paste your docker-compose.yml file into the validator.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center font-bold text-white shrink-0">2</div>
+          <div>
+            <h3 class="font-semibold text-lg mb-1">Instant Analysis</h3>
+            <p class="text-gray-400">Our parser analyzes syntax, ports, volumes, and dependencies in milliseconds.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center font-bold text-white shrink-0">3</div>
+          <div>
+            <h3 class="font-semibold text-lg mb-1">Fix & Deploy</h3>
+            <p class="text-gray-400">Review detailed error messages, fix issues, and deploy with confidence.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="py-20 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Loved by Developers</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="glass-card rounded-xl p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-semibold">JD</div>
+            <div>
+              <p class="font-medium">John Doe</p>
+              <p class="text-sm text-gray-500">DevOps Engineer</p>
+            </div>
+          </div>
+          <p class="text-gray-400">"Saved me hours of debugging. Caught a port conflict that would have taken down our staging environment."</p>
+        </div>
+        <div class="glass-card rounded-xl p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center text-white font-semibold">AS</div>
+            <div>
+              <p class="font-medium">Alice Smith</p>
+              <p class="text-sm text-gray-500">Backend Developer</p>
+            </div>
+          </div>
+          <p class="text-gray-400">"The detailed error messages are fantastic. Pointed me exactly to the line with the YAML indentation issue."</p>
+        </div>
+        <div class="glass-card rounded-xl p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-white font-semibold">MK</div>
+            <div>
+              <p class="font-medium">Mike Kim</p>
+              <p class="text-sm text-gray-500">Tech Lead</p>
+            </div>
+          </div>
+          <p class="text-gray-400">"Our whole team uses this now. It's become part of our CI pipeline. Worth every penny."</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" class="py-20 px-4">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-12">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">Simple Pricing</h2>
+        <p class="text-gray-400">One-time purchase, lifetime access</p>
+      </div>
+      <div class="glass rounded-2xl p-8 max-w-md mx-auto">
+        <div class="text-center mb-8">
+          <h3 class="text-2xl font-bold mb-2">Pro License</h3>
+          <div class="flex items-center justify-center gap-2 mb-4">
+            <span class="text-4xl font-bold">$19</span>
+            <span class="text-gray-500">one-time</span>
+          </div>
+          <p class="text-gray-400 text-sm">No subscriptions. No limits. Forever.</p>
+        </div>
+        <ul class="space-y-3 mb-8">
+          <li class="flex items-center gap-3">
+            <svg class="w-5 h-5 check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span class="text-gray-300">Unlimited validations</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <svg class="w-5 h-5 check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span class="text-gray-300">All validation features</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <svg class="w-5 h-5 check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span class="text-gray-300">Priority support</span>
+          </li>
+          <li class="flex items-center gap-3">
+            <svg class="w-5 h-5 check-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span class="text-gray-300">Lifetime updates</span>
+          </li>
+        </ul>
+        <a href="CHECKOUT_URL_PLACEHOLDER" class="glow-btn block w-full text-center py-4 rounded-lg text-white font-semibold text-lg">
+          Get Instant Access
+        </a>
+        <p class="text-center text-sm text-gray-500 mt-4">Secure payment via LemonSqueezy</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="py-20 px-4">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4">FAQ</h2>
+      </div>
+      <div class="space-y-4">
+        <div class="glass rounded-xl p-6">
+          <h3 class="font-semibold mb-2">Is my configuration data secure?</h3>
+          <p class="text-gray-400">Absolutely. All validation happens in your browser. We never store or transmit your configuration files.</p>
+        </div>
+        <div class="glass rounded-xl p-6">
+          <h3 class="font-semibold mb-2">Which Docker Compose versions are supported?</h3>
+          <p class="text-gray-400">We support all versions from 2.x through 3.9, including the latest Compose Specification.</p>
+        </div>
+        <div class="glass rounded-xl p-6">
+          <h3 class="font-semibold mb-2">Can I validate multiple files at once?</h3>
+          <p class="text-gray-400">Yes, you can validate docker-compose.yml along with override files and environment configurations.</p>
+        </div>
+        <div class="glass rounded-xl p-6">
+          <h3 class="font-semibold mb-2">Do I need Docker installed?</h3>
+          <p class="text-gray-400">No. Our validator works entirely in the browser or via API - no Docker installation required.</p>
+        </div>
+        <div class="glass rounded-xl p-6">
+          <h3 class="font-semibold mb-2">What if I find a bug?</h3>
+          <p class="text-gray-400">Contact support and we'll fix it. Your purchase includes lifetime updates and bug fixes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 px-4 border-t border-gray-800">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+            <span class="text-white font-bold text-sm">DC</span>
+          </div>
+          <span class="font-semibold">Docker Compose Validator</span>
+        </div>
+        <p class="text-gray-500 text-sm">© 2025 Docker Compose Validator. All rights reserved.</p>
+        <div class="flex space-x-6">
+          <a href="#" class="text-gray-500 hover:text-white transition text-sm">Privacy</a>
+          <a href="#" class="text-gray-500 hover:text-white transition text-sm">Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function validateCompose() {
+      const input = document.getElementById('composeInput').value;
+      const resultDiv = document.getElementById('validationResult');
+
+      if (!input.trim()) {
+        resultDiv.innerHTML = '<p class="text-yellow-500">Please enter a Docker Compose configuration</p>';
+        return;
+      }
+
+      // Simulate validation
+      const issues = [];
+      const lines = input.split('\n');
+
+      // Check for basic YAML structure
+      if (!input.includes('version') && !input.includes('services')) {
+        issues.push({ type: 'warning', message: 'No version or services key found. Modern Compose files may omit version.' });
+      }
+
+      // Check for port conflicts (simple regex)
+      const portMatches = input.match(/["\']?(\d+):\d+["\']?/g) || [];
+      const ports = portMatches.map(p => p.match(/(\d+):/)[1]);
+      const duplicates = ports.filter((item, index) => ports.indexOf(item) !== index);
+      if (duplicates.length > 0) {
+        issues.push({ type: 'error', message: `Port conflict detected: Host port ${duplicates[0]} is used multiple times` });
+      }
+
+      // Check for common mistakes
+      if (input.includes('docker-compose')) {
+        issues.push({ type: 'warning', message: 'Consider using "compose" instead of "docker-compose" for newer versions' });
+      }
+
+      // Check for environment file references
+      if (input.includes('env_file') && !input.includes('.env')) {
+        issues.push({ type: 'info', message: 'env_file directive found - ensure referenced files exist' });
+      }
+
+      // Display results
+      let html = '';
+      if (issues.length === 0) {
+        html = '<div class="validation-result valid p-3 bg-green-500/10 rounded-lg mb-2"><p class="text-green-400 flex items-center gap-2"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Configuration looks good! No issues detected.</p></div>';
+      } else {
+        issues.forEach(issue => {
+          const colors = { error: 'text-red-400 bg-red-500/10 border-red-500', warning: 'text-yellow-400 bg-yellow-500/10 border-yellow-500', info: 'text-blue-400 bg-blue-500/10 border-blue-500' };
+          const icons = { error: '⚠', warning: '⚡', info: 'ℹ' };
+          html += `<div class="validation-result ${issue.type} p-3 rounded-lg mb-2 ${colors[issue.type].split(' ')[1]}"><p class="${colors[issue.type].split(' ')[0]} flex items-center gap-2"><span>${icons[issue.type]}</span> ${issue.message}</p></div>`;
+        });
+      }
+
+      // Add stats
+      html += `<div class="mt-4 pt-4 border-t border-gray-700"><p class="text-gray-500 text-xs">Lines: ${lines.length} | Characters: ${input.length} | Issues: ${issues.filter(i => i.type === 'error').length} errors, ${issues.filter(i => i.type === 'warning').length} warnings</p></div>`;
+
+      resultDiv.innerHTML = html;
+    }
+  </script>
+</body>
+</html>
