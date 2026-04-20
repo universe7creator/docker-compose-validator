@@ -38,4 +38,6 @@ Catch broken Docker Compose config before the deploy breaks, the ports collide, 
 
 ## Pricing
 
+**Checkout Status:** Checkout link isn't live yet. The public demo works now; LemonSqueezy activation is still pending.
+
 $19 planned one-time purchase. Public demo stays open for testing.
