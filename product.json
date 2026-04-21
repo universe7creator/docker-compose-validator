@@ -4,12 +4,12 @@
   "description": "Validate Docker Compose files for syntax errors, port conflicts, and configuration issues",
   "price": "$19",
   "version": "1.0.0",
-  "status": "ready",
+  "status": "live",
   "github_url": "https://github.com/universe7creator/docker-compose-validator",
   "vercel_url": "https://docker-compose-validator.vercel.app",
   "webhook_url": "https://docker-compose-validator.vercel.app/api/webhook",
-  "checkout_url": "",
-  "lemon_checkout_url": "",
+  "checkout_url": "https://profitbridge.lemonsqueezy.com/checkout/buy/e5c0e72b-2b88-4d3f-8a32-4d9d5cd2a3fc",
+  "lemon_checkout_url": "https://profitbridge.lemonsqueezy.com/checkout/buy/e5c0e72b-2b88-4d3f-8a32-4d9d5cd2a3fc",
   "features": [
     "Syntax Validation",
     "Port Conflict Detection",
@@ -18,7 +18,14 @@
     "Service Dependencies",
     "Detailed Reports"
   ],
-  "tags": ["docker", "compose", "yaml", "validation", "devops"],
+  "tags": [
+    "docker",
+    "compose",
+    "yaml",
+    "validation",
+    "devops"
+  ],
   "created_at": "2026-04-19T17:30:00Z",
-  "updated_at": "2026-04-19T17:30:00Z"
+  "updated_at": "2026-04-19T17:30:00Z",
+  "lemonsqueezy_checkout_url": "https://profitbridge.lemonsqueezy.com/checkout/buy/e5c0e72b-2b88-4d3f-8a32-4d9d5cd2a3fc"
 }
